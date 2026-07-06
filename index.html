@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ベースライン測定画面（全体凝視版）</title>
+    <style>
+        /* 基本スタイル */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            /* 初期背景：目に優しいトーン */
+            background-color: #2c3e50; 
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 1s ease;
+        }
+
+        #container {
+            text-align: center;
+            z-index: 10; /* アニメーションの上層に配置 */
+            padding: 20px;
+        }
+
+        /* 説明文 */
+        #instructions {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            max-width: 600px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* スタートボタン */
+        #start-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: background 0.3s, transform 0.2s;
+        }
+        #start-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        /* カウントダウン表示 */
+        #countdown {
+            font-size: 5rem;
+            font-weight: bold;
+            display: none;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* 測定終了メッセージ */
+        #end-message {
+            font-size: 1.5rem;
+            line-height: 1.8;
+            display: none;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* 測定中の背景アニメーション（画面全体をじんわり変化させる） */
+        .measuring-bg {
+            animation: ambientGlow 8s infinite alternate ease-in-out;
+        }
+
+        @keyframes ambientGlow {
+            0% { background-color: #1e272e; }   /* 深いダークグレー */
+            50% { background-color: #2c3e50; }  /* 落ち着いた紺 */
+            100% { background-color: #2d3436; } /* わずかに温かみのある黒 */
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <div id="intro-screen">
+        <div id="instructions">
+            <p><strong>【測定の説明】</strong></p>
+            画面の明るさ調整を行います。<br>
+            開始ボタンを押すと、3秒後に測定が始まります。<br>
+            測定中は、<strong>画面全体をぼんやりと眺めるように</strong>してください。<br>
+            <span style="color: #ff7675; font-weight: bold;">※肩の力を抜き、自然に行ってください。</span>
+        </div>
+        <button id="start-btn" onclick="startMeasurement()">開始する</button>
+    </div>
+
+    <div id="countdown">3</div>
+
+    <div id="end-message">
+        完了しました。<br>
+        そのまま次の指示をお待ちください。
+    </div>
+</div>
+
+<script>
+    // 測定時間（ミリ秒）※1分（60000ms）に設定
+    const MEASURE_TIME = 60000; 
+
+    function startMeasurement() {
+        document.getElementById('intro-screen').style.display = 'none';
+        const countdownEl = document.getElementById('countdown');
+        countdownEl.style.display = 'block';
+
+        let count = 3;
+        const countInterval = setInterval(() => {
+            count--;
+            if (count > 0) {
+                countdownEl.textContent = count;
+            } else {
+                clearInterval(countInterval);
+                countdownEl.style.display = 'none';
+                runMeasurement();
+            }
+        }, 1000);
+    }
+
+    function runMeasurement() {
+        // bodyにアニメーション用クラスを追加して、画面全体をゆっくり変色させる
+        document.body.classList.add('measuring-bg');
+
+        console.log("ベースライン測定開始: " + new Date().toISOString());
+
+        // 指定時間後に終了
+        setTimeout(() => {
+            // アニメーションを止め、背景を元に戻す
+            document.body.classList.remove('measuring-bg');
+            document.body.style.backgroundColor = '#1e272e';
+            
+            document.getElementById('end-message').style.display = 'block';
+            
+            console.log("ベースライン測定終了: " + new Date().toISOString());
+        }, MEASURE_TIME);
+    }
+</script>
+
+</body>
+</html>
